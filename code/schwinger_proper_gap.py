@@ -3,16 +3,17 @@
 G = 2 ||O|| ||dpsi|| / |<O>_T - <O>_ex|, invariant under O -> cO.
 Reproduces: the 2N normalisation artifact (Sec. 5.1); invariance G = 2.164 for
 O, O/(2N), 7.3 O; constancy of G over dt in [1/512, 1/16] with an O(dt^2)
-correction of relative coefficient ~0.025; the leading-order prediction of
-Eq. (12), G = 2.163812 with E extracted at dt = 1/2048, the 2.2e-4 departure at
-dt = 1/16, five-figure agreement for dt <= 1/128, and the anticommutator value
-25.79; Table 3; the single-site decomposition of Result 3 (N = 4..10); and
+correction of relative coefficient ~0.026; the leading-order prediction of
+Eq. (12), G = 2.163811 with E evaluated directly from the nested commutators
+(accumulated_error_operator), the same value to six figures with E extracted
+from the propagators at each dt, the 2.2e-4 departure at dt = 1/16, five-figure
+agreement for dt <= 1/128, and the anticommutator value 25.79; Table 3; the single-site decomposition of Result 3 (N = 4..10); and
 G = 3.31 for the single-site Z_0 (Result 4).
 """
 import numpy as np
 from _common import Checks, write_json, write_csv, run_main
 from schwinger_core import (split_H1_H2, exact_propagator, trotter_propagator, vacuum_state,
-                            condensate_op, site_op, Z, norm2, comm)
+                            condensate_op, site_op, Z, norm2, comm, accumulated_error_operator)
 
 T = 1.0
 TABLE3 = [  # N, m, g, ||[H1,H2]||, state err, G   (preprint Table 3, dt = 1/128)
@@ -40,12 +41,16 @@ def gap(p, pex, O):
     return 2 * norm2(O) * d / do, d, do
 
 
-def eq12(U, Uex, psi0, O, dt, anti=False):
-    """Leading-order prediction of Eq. (12) with the error operator E extracted
-    from e^{iHt} U2^r = 1 - i eps E, eps = t dt^2.  anti=True replaces the
-    commutator in the denominator by the anticommutator."""
+def extract_E(U, Uex, dt):
+    """Error operator extracted from the propagators, e^{iHt} U2^r = 1 - i eps E.
+    The subtraction of two nearly equal unitaries costs about seven digits."""
     eps = T * dt ** 2
-    E = 1j * (Uex.conj().T @ U - np.eye(len(U))) / eps
+    return 1j * (Uex.conj().T @ U - np.eye(len(U))) / eps
+
+
+def eq12(E, Uex, psi0, O, anti=False):
+    """Leading-order prediction of Eq. (12) for the error operator E.
+    anti=True replaces the commutator in the denominator by the anticommutator."""
     Ot = Uex.conj().T @ O @ Uex                    # Heisenberg-evolved observable
     K = E @ Ot + Ot @ E if anti else E @ Ot - Ot @ E
     return 2 * norm2(O) * np.linalg.norm(E @ psi0) / abs(psi0.conj() @ K @ psi0)
@@ -88,14 +93,13 @@ def main(quick=False):
     dts = np.array([d for d, _ in Gdt]); Gs = np.array([g for _, g in Gdt])
     b, a = np.polyfit(dts ** 2, Gs, 1)            # G(dt) = a + b dt^2 = G0 (1 + coef dt^2)
     coef = b / a
-    c.close('Relative O(dt^2) coefficient of G', coef, 0.025, 0.002, 'Result 2: ~0.025')
+    c.close('Relative O(dt^2) coefficient of G', coef, 0.026, 0.001, 'Result 2: ~0.026')
 
-    # Eq. (12): E extracted once, at dt = 1/2048
-    dt0 = 1 / 2048
-    U0 = trotter_propagator(H1, H2, T, 2048)
-    G12 = eq12(U0, Uex, psi0, O, dt0)
-    G12_anti = eq12(U0, Uex, psi0, O, dt0, anti=True)
-    c.close('Eq. (12) prediction, E extracted at dt = 1/2048', G12, 2.163812, 2e-6, 'Sec. 5.3: 2.163812')
+    # Eq. (12): E evaluated directly from the nested commutators (no subtraction)
+    E0 = accumulated_error_operator(H1, H2, T)
+    G12 = eq12(E0, Uex, psi0, O)
+    G12_anti = eq12(E0, Uex, psi0, O, anti=True)
+    c.close('Eq. (12) prediction, E from the nested commutators', G12, 2.163811, 1e-6, 'Sec. 5.3: 2.163811')
     c.close('dt -> 0 limit of the measured G agrees with Eq. (12)', a, G12, 5e-6, 'fit of G = G0 + b dt^2')
     dev16 = Gdt[0][1] - G12
     c.close('Measured G departs from Eq. (12) at dt = 1/16 by', dev16, 2.2e-4, 0.1e-4, 'Sec. 5.3: 2.2e-4')
@@ -103,12 +107,12 @@ def main(quick=False):
            ', '.join(f'1/{int(round(1 / dt))}: {G - G12:+.1e}' for dt, G in Gdt if dt <= 1 / 128))
     c.close('Anticommutator form of the denominator', G12_anti, 25.79, 0.005, 'Sec. 5.3: 25.79 instead of 2.1638')
     # E re-extracted at each dt: E is dt-independent at leading order, so the prediction does not move
-    per_dt = [(1 / 2 ** k, eq12(Upk[k], Uex, psi0, O, 1 / 2 ** k)) for k in range(4, 10)]
-    c.true('Eq. (12) with E re-extracted at each dt gives the same prediction',
+    per_dt = [(1 / 2 ** k, eq12(extract_E(Upk[k], Uex, 1 / 2 ** k), Uex, psi0, O)) for k in range(4, 10)]
+    c.true('Eq. (12) with E extracted from the propagators at each dt: same value to six figures',
            all(abs(g - G12) < 3e-6 for _, g in per_dt), f'{min(g for _, g in per_dt):.7f} - {max(g for _, g in per_dt):.7f}')
     write_csv('gap_vs_dt_N6.csv', ['dt', 'G_measured', 'G_eq12_reextracted'],
               [(dt, G, g) for (dt, G), (_, g) in zip(Gdt, per_dt)])
-    out['eq12'] = {'G_eq12_dt_1_2048': G12, 'G_anticommutator': G12_anti, 'fit_G0': a,
+    out['eq12'] = {'G_eq12_commutators': G12, 'G_anticommutator': G12_anti, 'fit_G0': a,
                    'relative_dt2_coefficient': coef, 'deviation_at_dt_1_16': dev16}
 
     # Table 3 (and the states reused for Result 3)

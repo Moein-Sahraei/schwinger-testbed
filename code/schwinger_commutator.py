@@ -5,13 +5,16 @@ Reproduces: ||[H1,[H1,H2]]|| = 3.750, ||[H2,[H1,H2]]|| = 6.254, bound coefficien
 significant figures over dt in [1/512, 1/16]; the same ratio at all nine
 parameter points of Table 3 (1.51 - 6.84, median 2.01; 1.81 -> 2.31 for
 N = 4 -> 10; 1.57 -> 6.84 for g = 0.5 -> 2); and the numerically extracted
-prefactors c1 = 1/24, c2 = 1/12 from H_eff = i log S(dt)/dt over four parameter sets.
+prefactors c1 = 1/24, c2 = 1/12 from H_eff = i log S(dt)/dt over four parameter sets;
+and the Pauli-level form of the bound (each grouped norm bounded by the triangle
+inequality over its Pauli terms), coefficient 11.99 at the reference point
+(Sec. 8.4).
 """
 import numpy as np
 from scipy.linalg import logm
 from _common import Checks, write_json, write_csv, run_main
 from schwinger_core import (split_H1_H2, comm, norm2, strang_step, trotter_propagator,
-                            exact_propagator)
+                            exact_propagator, pauli_terms, pauli_matrix)
 
 N, M0, G0, T = 6, 0.5, 1.0, 1.0
 # the nine parameter points of Table 3 (N, m, g)
@@ -24,6 +27,22 @@ def bound_coefficient(H1, H2):
     C = comm(H1, H2)
     n1, n2 = norm2(comm(H1, C)), norm2(comm(H2, C))
     return n1, n2, n1 / 24 + n2 / 12
+
+
+def pauli_level_coefficient(N, m, g):
+    """Coefficient of Eq. (10) with each grouped norm bounded by the triangle
+    inequality over Pauli terms: ||[H1,[H1,H2]]|| <= sum |a a' b| ||[P,[P',Q]]||,
+    and likewise for [H2,[H1,H2]].  Needs only Pauli algebra, so it is
+    computable at any N; here it is evaluated with dense matrices."""
+    terms = pauli_terms(N, m, g)
+    hop = {k: v for k, v in terms.items() if set(k) - set('IZ')}
+    dia = {k: v for k, v in terms.items() if not (set(k) - set('IZ'))}
+    P = {k: pauli_matrix(k) for k in terms}
+    s1 = sum(abs(a * aa * b) * norm2(comm(P[i], comm(P[ii], P[j])))
+             for i, a in hop.items() for ii, aa in hop.items() for j, b in dia.items())
+    s2 = sum(abs(b * bb * a) * norm2(comm(P[j], comm(P[i], P[jj])))
+             for j, b in dia.items() for jj, bb in dia.items() for i, a in hop.items())
+    return s1 / 24 + s2 / 12
 
 
 def bound_ratio(N, m, g, dt, t=T):
@@ -78,6 +97,11 @@ def main(quick=False):
     c.close('Ratio at g=0.5', ratios[(6, 0.5, 0.5)], 1.57, 0.005, 'Result 1: 1.57 -> 6.84 for g = 0.5 -> 2')
     c.close('Ratio at g=2', ratios[(6, 0.5, 2.0)], 6.84, 0.005, 'Result 1')
 
+    # Pauli-level (triangle-inequality) form of the bound, Sec. 8.4
+    coef_pauli = pauli_level_coefficient(N, M0, G0)
+    c.close('Pauli-level bound coefficient at the reference point', coef_pauli, 11.99, 0.005,
+            'Sec. 8.4: 11.99 against 0.6774')
+
     # prefactor extraction from the effective Hamiltonian
     pref = []
     for (n, m, g) in [(4, 0.5, 1.0), (6, 0.5, 1.0), (6, 1.0, 1.0), (6, 0.5, 2.0)]:
@@ -95,6 +119,7 @@ def main(quick=False):
         c.close(f'c2 (N={n}, m={m}, g={g})', sol[1].real, 1 / 12, 4e-6, 'Sec. 4.3: 0.0833336 = 1/12')
     write_json('commutator_bound_N6.json', {'norm_H1_H1H2': n1, 'norm_H2_H1H2': n2,
                                             'bound_coefficient': coef,
+                                            'pauli_level_bound_coefficient': coef_pauli,
                                             'ratio_reference_point_dt_1_512_to_1_16': ratio_ref,
                                             'ratio_nine_points': {'min': min(allr), 'max': max(allr),
                                                                   'median': float(np.median(allr))},

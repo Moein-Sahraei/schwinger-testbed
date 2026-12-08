@@ -1,14 +1,14 @@
 {
   "operator_norm": {
-    "exponent": 2.0000426951278887,
-    "prefactor": 0.3887725961649202
+    "exponent": 2.000042695288015,
+    "prefactor": 0.38877259642309037
   },
   "state": {
-    "exponent": 2.0000277833944504,
-    "prefactor": 0.197272873251152
+    "exponent": 2.000027790084599,
+    "prefactor": 0.19727287862506068
   },
   "observable_extensive": {
-    "exponent": 2.000019693765014,
-    "prefactor": 1.0939801216781546
+    "exponent": 2.0000197217064373,
+    "prefactor": 1.0939802482728613
   }
 }

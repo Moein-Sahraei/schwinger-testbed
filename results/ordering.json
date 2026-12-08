@@ -1,6 +1,6 @@
 {
   "magnitude": {
-    "error": 0.00033798762829053276,
+    "error": 0.000337987628289821,
     "vs_magnitude": 1.0,
     "percentile": 0.5,
     "order": [
@@ -32,8 +32,8 @@
     ]
   },
   "equaliseGroups": {
-    "error": 0.00043471892845741475,
-    "vs_magnitude": 1.286197754208128,
+    "error": 0.0004347189284593955,
+    "vs_magnitude": 1.286197754216697,
     "percentile": 2.5,
     "order": [
       "IIIZII",
@@ -64,8 +64,8 @@
     ]
   },
   "depleteGroups": {
-    "error": 0.000536043922974442,
-    "vs_magnitude": 1.5859868175815621,
+    "error": 0.0005360439229716458,
+    "vs_magnitude": 1.585986817576629,
     "percentile": 11.0,
     "order": [
       "IIIIIZ",
@@ -96,8 +96,8 @@
     ]
   },
   "lexicographic": {
-    "error": 0.001440298697876987,
-    "vs_magnitude": 4.261394729628719,
+    "error": 0.001440298697875952,
+    "vs_magnitude": 4.261394729634631,
     "percentile": 100.0,
     "order": [
       "ZIIIII",

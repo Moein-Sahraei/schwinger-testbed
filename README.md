@@ -3,7 +3,7 @@
 **A validated quantum-circuit testbed for the lattice Schwinger model**
 
 [![check](https://github.com/Moein-Sahraei/schwinger-testbed/actions/workflows/check.yml/badge.svg)](https://github.com/Moein-Sahraei/schwinger-testbed/actions/workflows/check.yml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24055293.svg)](https://doi.org/10.5281/zenodo.24055293)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24982580.svg)](https://doi.org/10.5281/zenodo.24982580)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Moein Sahraei, Department of Physics, Razi University, Kermanshah, Iran ·
@@ -11,8 +11,10 @@ ORCID [0009-0008-8672-3934](https://orcid.org/0009-0008-8672-3934)
 
 This repository contains the code for the preprint
 *A Validated Quantum-Circuit Testbed for the Lattice Schwinger Model*
-(Zenodo, 2026; version of 8 November 2026: [10.5281/zenodo.24055293](https://doi.org/10.5281/zenodo.24055293)).
-Earlier versions: 11 September 2026, [10.5281/zenodo.22703884](https://doi.org/10.5281/zenodo.22703884);
+(Zenodo, 2026; version 4 of 8 December 2026: [10.5281/zenodo.24982580](https://doi.org/10.5281/zenodo.24982580);
+all versions: [10.5281/zenodo.21854390](https://doi.org/10.5281/zenodo.21854390)).
+Earlier versions: 8 November 2026, [10.5281/zenodo.24055293](https://doi.org/10.5281/zenodo.24055293)
+(code at tag `preprint-2026-11-08`); 11 September 2026, [10.5281/zenodo.22703884](https://doi.org/10.5281/zenodo.22703884);
 5 August 2026, *A Validated Three-Reference Quantum-Circuit Testbed for the Lattice Schwinger Model*,
 [10.5281/zenodo.21854391](https://doi.org/10.5281/zenodo.21854391). This code reproduces the current version.
 
@@ -58,8 +60,8 @@ python code/run_all.py --quick    # skips N = 10 and the large MPS runs, about 2
 ```
 
 Every script prints a `[PASS]` / `[FAIL]` line for each number it compares with the preprint, ends with
-`SUCCESS: ...`, and exits with status 1 if any check fails. The full run makes **193 checks**
-(the quick run 177).
+`SUCCESS: ...`, and exits with status 1 if any check fails. The full run makes **196 checks**
+(the quick run 180).
 
 ## Scripts
 
@@ -103,9 +105,9 @@ Default parameters: N = 6, m = 0.5, g = 1, a = 1, t = 1, initial state |1010…�
 | Extracted prefactors c₁, c₂ | 1/24, 1/12 | 0.0416665, 0.0833334 |
 | Normalisation artifact ratio, N = 4…10 | 8, 12, 16, 20 | 8, 12, 16, 20 |
 | **G (chiral condensate), Δt ∈ [1/512, 1/16]** | **2.164** | **2.1638–2.1640** |
-| Relative Δt² coefficient of G | ≈ 0.025 | 0.026 |
-| G from Eq. (12), E extracted at Δt = 1/2048 | 2.163812 | 2.1638126 |
-| Measured G minus Eq. (12) at Δt = 1/16 | 2.2 × 10⁻⁴ | 2.16 × 10⁻⁴ |
+| Relative Δt² coefficient of G | ≈ 0.026 | 0.026 |
+| G from Eq. (12), E from the nested commutators | 2.163811 | 2.1638105 |
+| Measured G minus Eq. (12) at Δt = 1/16 | 2.2 × 10⁻⁴ | 2.2 × 10⁻⁴ |
 | Anticommutator instead of commutator in Eq. (12) | 25.79 | 25.785 |
 | G for N = 4, 6, 8, 10 | 1.80, 2.16, 2.48, 2.76 | 1.797, 2.164, 2.478, 2.757 |
 | G range over Table 3 | 1.8–8.1 | 1.80–8.10 |
@@ -114,7 +116,7 @@ Default parameters: N = 6, m = 0.5, g = 1, a = 1, t = 1, initial state |1010…�
 | Single-site σᶻ₀: G for N = 4, 6, 8, 10 | 2.565, 3.315, 3.924, 4.452 | 2.565, 3.315, 3.924, 4.452 |
 | Growth N = 4 → 10: ‖Δψ‖, \|Δ⟨Σ⟩\|, G(Σ) | 1.735, 2.83, 1.53 | 1.735, 2.827, 1.534 |
 | Ref 2 vs Ref 1, r = 4, 8, 16, 32, 64 | 2.58e-2, 6.40e-3, 1.60e-3, 3.99e-4, 9.97e-5 | 2.58e-2, 6.40e-3, 1.60e-3, 3.99e-4, 9.97e-5 |
-| Ref 3 vs Ref 2 (machine precision), r = 64 | 7.6e-14 | 9.9e-14 |
+| Ref 3 vs Ref 2 (machine precision), r = 64 | ~1e-13 | 9.9e-14 |
 | Fitted Trotter exponent (Ref 2 vs Ref 1) | 2.003 | 2.0033 |
 | Gate counts per step, N = 4 … 12 (total) | 18, 35, 56, 81, 110 | 18, 35, 56, 81, 110 |
 | Circuit depth, N = 6, r = 32 | 513 | 513 |
@@ -132,9 +134,9 @@ Default parameters: N = 6, m = 0.5, g = 1, a = 1, t = 1, initial state |1010…�
 | ![Figure 1](figures/fig1_reference1_exact_diagonalization.png) | ![Figure 2](figures/fig2_reference2_trotter_and_gap.png) |
 | **Fig. 1** Reference 1: exact diagonalization | **Fig. 2** Reference 2 and the gap factor G |
 | ![Figure 3](figures/fig3_circuit_resources.png) | ![Figure 4](figures/fig4_three_reference_hierarchy.png) |
-| **Fig. 3** Circuit resources | **Fig. 4** The three-reference hierarchy |
+| **Fig. 3** Circuit architecture and resources | **Fig. 4** The three-reference hierarchy |
 | ![Circuit](figures/fig3a_circuit_one_step_N4.png) | ![Figure 5](figures/fig5_ordering_strategies.png) |
-| **Fig. 3A** One Trotter step, N = 4 | **Fig. 5** Ordering strategies |
+| One Trotter step, N = 4 (also panel A of Fig. 3) | **Fig. 5** Ordering strategies |
 
 ## Conventions and notes on reproduction
 
@@ -143,17 +145,20 @@ Default parameters: N = 6, m = 0.5, g = 1, a = 1, t = 1, initial state |1010…�
 * **Global phase.** Identity terms are dropped from the circuit, so circuit and classical propagators are
   compared up to a global phase.
 * **Machine-precision values.** Distances at the 10⁻¹⁴ level depend on the order of floating-point
-  operations and differ from the preprint in the last digits (e.g. 9.9×10⁻¹⁴ instead of 7.6×10⁻¹⁴ at
-  r = 64). The checks require these to stay below 10⁻¹². The same applies to the MPS energies: the
-  differences from exact diagonalization are at the 10⁻¹⁴ level (up to 4×10⁻¹⁴ here), and the check
-  requires them to stay below 10⁻¹³.
+  operations and change in their leading digit between machines, so the preprint quotes only their order
+  of magnitude (e.g. ~10⁻¹³ at r = 64). The checks require these to stay below 10⁻¹². The MPS energies
+  differ from exact diagonalization at the 10⁻¹⁴ level (up to 3×10⁻¹⁴ here); the check requires them to
+  stay within 5×10⁻¹⁴, as the preprint states.
 * **Bound ratio.** At the reference point the ratio is 1.742–1.743 for every Δt in [1/512, 1/16]; the CSV
   `results/bound_vs_measured_N6.csv` extends the comparison from Δt = 1/2 to 1/8192. The nine-point values
   (`results/bound_ratio_nine_points.csv`) use Δt = 1/128, the step of Table 3.
-* **Eq. (12).** The error operator is extracted from e^{iHt} U₂ʳ = 1 − iεE with ε = tΔt². Extracted once at
-  Δt = 1/2048 it gives G = 2.1638126; re-extracted at each Δt in [1/512, 1/16] it gives the same value to
-  within 1×10⁻⁶ (2.1638105–2.1638118), because E is Δt-independent at leading order. The measured G
-  approaches this value as Δt² (`results/gap_vs_dt_N6.csv`).
+* **Eq. (12).** The error operator is evaluated directly: one Strang step has H_eff = H + Δt²E₁ with
+  E₁ = [H₁,[H₁,H₂]]/24 + [H₂,[H₁,H₂]]/12, and E = (1/t)∫₀ᵗ e^{iHs}E₁e^{−iHs}ds is integrated exactly in the
+  eigenbasis of H (`accumulated_error_operator` in `schwinger_core.py`). This gives G = 2.1638105. Extracting
+  E instead from e^{iHt} U₂ʳ = 1 − iεE (ε = tΔt²) subtracts two nearly equal propagators and loses about
+  seven digits, so its sixth digit varies between machines (2.1638075–2.1638126 at Δt = 1/2048); at
+  Δt ∈ [1/512, 1/16] it agrees with the direct value to within 3×10⁻⁶. The measured G approaches this
+  value as Δt² (`results/gap_vs_dt_N6.csv`).
 * **Single-site observable.** |Δ⟨σᶻ₀⟩| is identical to five figures for N = 6, 8, 10; the N = 4 value differs
   from them by 2×10⁻⁴ (relative), as in the preprint's table.
 * **Parameter-dependent counts.** At the default parameters m = 0.5, g = 1, a = 1 (that is, m = g²a/2) the
@@ -173,8 +178,9 @@ Default parameters: N = 6, m = 0.5, g = 1, a = 1, t = 1, initial state |1010…�
   N ≤ 12, χ = 96 for N = 16–30, 40 sweeps with mixer), and reports the energy variance ⟨H²⟩ − ⟨H⟩² as a
   convergence measure. Only ground states are computed; time evolution with this long-range MPO is the
   open direction named in the preprint's outlook.
-* **Figures** are regenerated from the computed data; they show the same quantities as the preprint
-  figures, with a lighter layout.
+* **Figures** are regenerated from the computed data and are the figures of the preprint (version of
+  December 2026 onwards). Figure 1C is the mass gap in the charge-neutral sector Q = 0 (≈ 2m at large m);
+  Figure 3A is the Qiskit circuit as built and checked, with site n on qubit n.
 * All results are noiseless (no hardware noise model).
 
 ## Citation
@@ -187,7 +193,7 @@ If you use this code, please cite the preprint (see also `CITATION.cff`):
   title        = {A Validated Quantum-Circuit Testbed for the Lattice Schwinger Model},
   year         = {2026},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.24055293},
+  doi          = {10.5281/zenodo.24982580},
   note         = {Department of Physics, Razi University, Kermanshah, Iran}
 }
 ```
