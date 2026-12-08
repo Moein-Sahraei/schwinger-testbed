@@ -5,9 +5,9 @@ same Pauli decomposition used for the circuit (Eqs. 6-8), so the
 Gauss-law-induced all-to-all ZZ couplings c(j,k) = (N-1-k) g^2 a/4 are carried
 exactly by the MPO.  The ground state is found with two-site DMRG (TeNPy).
 
-Reproduces: the exact-diagonalization ground-state energy for N <= 12 (the
-preprint quotes agreement to 1e-14 or better; differences at this level are
-floating-point noise, so the check requires < 1e-13), and the extension to
+Reproduces: the exact-diagonalization ground-state energy for N <= 12 to within
+5e-14, as the preprint states (differences at this level are floating-point
+noise), and the extension to
 N = 30 at bond dimension chi = 96.  The energy variance <H^2> - <H>^2 is
 reported as an independent convergence measure.
 
@@ -104,8 +104,8 @@ def main(quick=False):
         r = dmrg_ground_state(N, chi=64)
         diff = abs(r['E0'] - E_ed)
         val.append((N, E_ed, r['E0'], diff, r['chi']))
-        c.less(f'DMRG ground-state energy = exact diagonalization, N={N}', diff, 1e-13,
-               'Sec. 8.4: 1e-14 or better')
+        c.less(f'DMRG ground-state energy = exact diagonalization, N={N}', diff, 5e-14,
+               'Sec. 8.4: within 5e-14')
     write_csv('mps_validation.csv', ['N', 'E0_exact', 'E0_dmrg', 'abs_difference', 'bond_dimension'], val)
 
     big = []

@@ -13,8 +13,10 @@ from schwinger_circuit_lib import trotter_step_circuit
 from schwinger_circuit import classical_three_summand
 
 N, M0, G0, T = 6, 0.5, 1.0, 1.0
-TABLE4 = {4: (3.2e-15, 2.58e-2, 7.16e-2), 8: (9.3e-15, 6.40e-3, 1.79e-2), 16: (2.0e-14, 1.60e-3, 4.46e-3),
-          32: (4.7e-14, 3.99e-4, 1.12e-3), 64: (7.6e-14, 9.97e-5, 2.79e-4)}
+# Ref 3 vs Ref 2 is floating-point rounding: the preprint quotes its order of
+# magnitude only, and the check requires it to stay below 1e-12.
+TABLE4 = {4: (4e-15, 2.58e-2, 7.16e-2), 8: (1e-14, 6.40e-3, 1.79e-2), 16: (2e-14, 1.60e-3, 4.46e-3),
+          32: (6e-14, 3.99e-4, 1.12e-3), 64: (1e-13, 9.97e-5, 2.79e-4)}
 
 
 def main(quick=False):
@@ -36,7 +38,7 @@ def main(quick=False):
         p = U2 @ psi0
         dob = abs((p.conj() @ O @ p).real - (pex.conj() @ O @ pex).real)
         rows.append((r, dt, d32, d21, dob))
-        c.less(f'r={r}: Ref 3 vs Ref 2 (machine precision)', d32, 1e-12, f'preprint {t32:.1e}')
+        c.less(f'r={r}: Ref 3 vs Ref 2 (machine precision)', d32, 1e-12, f'preprint ~{t32:.0e}')
         c.close(f'r={r}: Ref 2 vs Ref 1', d21, t21, 0.006 * t21, f'preprint {t21:.3g}')
         c.close(f'r={r}: |d<Sigma>| (extensive)', dob, tob, 0.006 * tob, f'preprint {tob:.3g}')
     write_csv('hierarchy_table4.csv', ['r', 'dt', 'ref3_vs_ref2', 'ref2_vs_ref1', 'obs_err_extensive'], rows)

@@ -176,6 +176,23 @@ def exact_propagator(H, t):
     return expm(-1j * H * t)
 
 
+def accumulated_error_operator(H1, H2, t):
+    """Leading-order error operator E of the Strang formula, Eq. (9), defined by
+    e^{iHt} U2(dt)^r = 1 - i eps E + O(dt^4), eps = t dt^2.
+
+    One step has H_eff = H + dt^2 E1 with E1 = [H1,[H1,H2]]/24 + [H2,[H1,H2]]/12
+    (Sec. 4.3), so E = (1/t) int_0^t e^{iHs} E1 e^{-iHs} ds.  The integral is done
+    exactly in the eigenbasis of H; no propagators are subtracted, so E carries
+    no rounding error amplified by 1/eps."""
+    E1 = comm(H1, comm(H1, H2)) / 24 + comm(H2, comm(H1, H2)) / 12
+    w, V = eigh(H1 + H2)
+    El = V.conj().T @ E1 @ V
+    dw = w[:, None] - w[None, :]
+    small = np.abs(dw) < 1e-12
+    F = np.where(small, t, (np.exp(1j * dw * t) - 1) / (1j * np.where(small, 1.0, dw)))
+    return V @ (El * F) @ V.conj().T / t
+
+
 def phase_aligned_distance(U, V):
     """min_phi ||U - e^{i phi} V||_2 (operators compared up to a global phase)."""
     ov = np.trace(V.conj().T @ U)

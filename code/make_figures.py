@@ -81,7 +81,7 @@ def fig1():
     ax.set_title('Commutator norm vs coupling (m = 0.5)'); ax.legend(); panel(ax, 'E')
     ax = axs[1, 2]; ax.axis('off'); panel(ax, 'F')
     rows = [['Hermiticity', '0.00', 'PASS'], ['[Q, H] = 0', '0.00', 'PASS'],
-            ['Free-field limit', '< 1e-14', 'PASS'], ['Strong-mass limit (m=100)', '0.0000', 'PASS'],
+            ['Free-field limit', '< 1e-14', 'PASS'], ['Strong mass, m = 100', '0.0000', 'PASS'],
             ['Sigma at m = 20', f"{d['condensate_m20']:.4f}", 'PASS'],
             ['Gauss law <H_E>', 'exact', 'PASS'], ['||[H1,H2]|| (N = 6)', f"{d['comm_norm_H1H2']['6']:.4f}", 'KEY']]
     t = ax.table(cellText=rows, colLabels=['Check', 'Result', 'Status'], loc='center', cellLoc='left',
@@ -158,7 +158,13 @@ def fig3():
     qc = trotter_step_circuit(4, 0.5, 1.0, 0.25)
     qc.draw(output='mpl', fold=-1, filename=os.path.join(FIGURES, 'fig3a_circuit_one_step_N4.png'))
     plt.close('all')
-    fig, axs = plt.subplots(1, 2, figsize=(10, 3.8))
+    fig = plt.figure(figsize=(10, 7.4))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 1.15])
+    ax = fig.add_subplot(gs[0, :])
+    qc.draw(output='mpl', fold=-1, ax=ax)
+    ax.set_title('One symmetric Trotter step, Eq. (13), as built in Qiskit (N = 4, m = 0.5, g = 1, dt = 0.25)')
+    panel(ax, 'A')
+    axs = [fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])]
     ax = axs[0]
     for key, lab, col, mk in [('rzz', 'RZZ', C2, 's'), ('rxx', 'RXX (= RYY)', C1, 'o'), ('rz', 'RZ', C3, '^'),
                               ('depth', 'depth', C4, 'D')]:
@@ -178,8 +184,7 @@ def fig3():
     ax.set_title('Gauss-law ZZ coefficients, N = 8')
     ax.text(0.98, 0.04, 'c(j,k) = (N-1-k) g^2 a/4', transform=ax.transAxes, ha='right', fontsize=8.5, color=INK); panel(ax, 'C')
     fig.colorbar(im, ax=ax, shrink=0.8)
-    fig.suptitle('Figure 3. Circuit resources (panel A, the circuit itself, is fig3a_circuit_one_step_N4.png)',
-                 fontweight='bold')
+    fig.suptitle('Figure 3. Circuit architecture and resources', fontweight='bold')
     fig.tight_layout()
     fig.savefig(os.path.join(FIGURES, 'fig3_circuit_resources.png'))
     plt.close(fig)
@@ -193,7 +198,7 @@ def fig4():
     ax.loglog(h['dt'], h['ref3_vs_ref2'], color=C2, marker='s', label='Ref 3 vs Ref 2 (gate decomposition)')
     ax.set_xlabel('dt'); ax.set_ylabel('operator-norm distance'); ax.legend(fontsize=8)
     tidy_log(ax); dt_ticks(ax, h['dt'])
-    ax.set_title('Circuit = classical Trotter to ~1e-14'); panel(ax, 'A')
+    ax.set_title('Circuit = classical Trotter to ~1e-13 or better'); panel(ax, 'A')
     ax = axs[1]
     ax.loglog(h['dt'], h['obs_err_extensive'], color=C3, marker='^')
     ax.set_xlabel('dt'); ax.set_ylabel('|d<Sigma>| (extensive)')
