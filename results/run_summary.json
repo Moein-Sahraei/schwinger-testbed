@@ -1,20 +1,20 @@
 {
   "quick": false,
-  "total_checks": 193,
+  "total_checks": 196,
   "failed": 0,
-  "runtime_seconds": 125.7,
+  "runtime_seconds": 164.7,
   "scripts": [
     {
       "script": "code/schwinger_ed.py",
       "checks": 21,
       "failed": 0,
-      "seconds": 4.4
+      "seconds": 8.0
     },
     {
       "script": "code/schwinger_pauli.py",
-      "checks": 16,
+      "checks": 18,
       "failed": 0,
-      "seconds": 0.3
+      "seconds": 1.6
     },
     {
       "script": "code/schwinger_trotter.py",
@@ -24,21 +24,21 @@
     },
     {
       "script": "code/schwinger_commutator.py",
-      "checks": 20,
+      "checks": 21,
       "failed": 0,
-      "seconds": 8.0
+      "seconds": 13.1
     },
     {
       "script": "code/schwinger_proper_gap.py",
       "checks": 65,
       "failed": 0,
-      "seconds": 16.0
+      "seconds": 20.2
     },
     {
       "script": "code/schwinger_circuit.py",
       "checks": 14,
       "failed": 0,
-      "seconds": 2.8
+      "seconds": 3.4
     },
     {
       "script": "code/schwinger_hierarchy.py",
@@ -50,19 +50,19 @@
       "script": "code/schwinger_ordering.py",
       "checks": 20,
       "failed": 0,
-      "seconds": 1.1
+      "seconds": 2.5
     },
     {
       "script": "code/schwinger_mps.py",
       "checks": 9,
       "failed": 0,
-      "seconds": 90.7
+      "seconds": 113.0
     },
     {
       "script": "code/make_figures.py",
       "checks": 6,
       "failed": 0,
-      "seconds": 2.5
+      "seconds": 2.8
     }
   ]
 }
